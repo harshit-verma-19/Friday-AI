@@ -1,0 +1,4 @@
+# Add runtime dependencies here
+groq
+python-dotenv
+openai>=1.0.0

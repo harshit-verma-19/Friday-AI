@@ -1,0 +1,14 @@
+{
+    "app": {
+        "name": "F.R.I.D.A.Y.",
+        "version": "0.1.0",
+        "description": "Friendly Robotic Intelligent Desktop Assistant for You"
+    },
+
+    "system": {
+        "debug": true,
+        "log_level": "INFO"
+    },
+
+    "llm_provider": "lmstudio"
+}
