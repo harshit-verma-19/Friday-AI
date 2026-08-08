@@ -5,6 +5,7 @@ Command processor for F.R.I.D.A.Y.
 from core.application_context import ApplicationContext
 from core.service_keys import ServiceKeys
 from core.command_router import CommandRouter
+from core.execution_reporter import ExecutionReporter
 from models.execution_summary import ExecutionSummary
 
 
@@ -165,6 +166,11 @@ class CommandProcessor:
                 )
 
         # ---------- Execution Summary ----------
+
+        report = ExecutionReporter.report(summary)
+
+        print()
+        print(f"FRIDAY: {report}")
 
         logger.info(
             "Execution summary: " "%d total, %d succeeded, %d failed.",
