@@ -23,8 +23,10 @@ def main() -> None:
 
     print()
 
-    for path in files[:30]:
-        print(f"- {path}")
+    for file in files[:30]:
+        print(
+            f"- {file.name} -> {file.path}"
+        )
 
     print()
 

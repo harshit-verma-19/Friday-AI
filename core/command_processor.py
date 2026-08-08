@@ -11,7 +11,8 @@ from models.execution_summary import ExecutionSummary
 
 class CommandProcessor:
     """
-    Processes user commands.
+    Processes user commands and returns a response
+    that can be consumed by the GUI.
     """
 
     def __init__(
@@ -22,12 +23,24 @@ class CommandProcessor:
         self.context = context
         self.router = CommandRouter()
 
-    def process(self, command: str) -> bool:
+    def process(self, command: str) -> dict:
+        """
+        Process a command and return a structured response.
+
+        Returns:
+            {
+                "running": bool,
+                "message": str
+            }
+        """
 
         command = command.strip().lower()
 
         if not command:
-            return True
+            return {
+                "running": True,
+                "message": "",
+            }
 
         logger = self.context.get(ServiceKeys.LOGGER)
 
@@ -41,11 +54,21 @@ class CommandProcessor:
 
             logger.info("Shutting down...")
 
-            return False
+            return {
+                "running": False,
+                "message": "Shutting down.",
+            }
 
         if command == "help":
 
-            print("\nAvailable Commands")
+            message = (
+                "Available commands are: "
+                "hello, open application, windows, "
+                "focus window, type text, help, and exit."
+            )
+
+            print()
+            print("Available Commands")
             print("------------------")
             print("hello")
             print("open <application>")
@@ -55,7 +78,10 @@ class CommandProcessor:
             print("help")
             print("exit")
 
-            return True
+            return {
+                "running": True,
+                "message": message,
+            }
 
         # ---------- Planner ----------
 
@@ -71,24 +97,31 @@ class CommandProcessor:
 
         if plan.is_empty():
 
-            logger.info(
-                "No executable action for: %s",
-                command,
-            )
-
-            print(
+            message = (
                 "I understood your request, "
                 "but I don't have a skill to "
                 "perform it yet."
             )
 
-            return True
+            logger.info(
+                "No executable action for: %s",
+                command,
+            )
+
+            print(message)
+
+            return {
+                "running": True,
+                "message": message,
+            }
 
         # ---------- Execution ----------
 
         results = executor.execute(plan)
 
         summary = ExecutionSummary(results)
+
+        messages: list[str] = []
 
         for result in results:
 
@@ -98,64 +131,68 @@ class CommandProcessor:
             if action.skill == "hello":
 
                 if success:
-                    print("Hello!")
+                    message = "Hello!"
 
                 else:
-                    print("Unable to execute hello.")
+                    message = "Unable to execute hello."
 
             elif action.skill == "open_application":
 
                 app = action.arguments["application"]
 
                 if success:
-                    print(f"{app} launched.")
+                    message = f"{app} launched."
 
                 else:
-                    print(f"Unable to launch " f"{app}.")
+                    message = f"Unable to launch {app}."
 
             elif action.skill == "focus_window":
 
                 title = action.arguments["title"]
 
                 if success:
-                    print(f"{title} focused.")
+                    message = f"{title} focused."
 
                 else:
-                    print(f"Unable to focus " f"{title}.")
+                    message = f"Unable to focus {title}."
 
             elif action.skill == "type_text":
 
                 if success:
-                    print("Text typed successfully.")
+                    message = "Text typed successfully."
 
                 else:
-                    print("Unable to type the " "requested text.")
+                    message = "Unable to type the requested text."
 
             elif action.skill == "list_windows":
 
                 if success:
 
-                    print()
+                    windows = success
 
-                    for index, window in enumerate(
-                        success,
-                        start=1,
-                    ):
-                        print(f"{index}. {window}")
+                    if windows:
+
+                        message = "Open windows: " + ", ".join(windows)
+
+                    else:
+
+                        message = "There are no open windows."
 
                 else:
 
-                    print("Unable to list windows.")
+                    message = "Unable to list windows."
 
             else:
 
                 if success:
-
-                    print(f"{action.skill} " "executed successfully.")
+                    message = f"{action.skill} " "executed successfully."
 
                 else:
+                    message = f"{action.skill} failed."
 
-                    print(f"{action.skill} " "failed.")
+            messages.append(message)
+
+            print(message)
 
             if not success and result.error:
 
@@ -179,4 +216,7 @@ class CommandProcessor:
             summary.failed,
         )
 
-        return True
+        return {
+            "running": True,
+            "message": " ".join(messages),
+        }

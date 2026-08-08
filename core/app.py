@@ -2,10 +2,10 @@
 Core application class for F.R.I.D.A.Y.
 """
 
+from interfaces.gui.friday_interface import FridayInterface
 from core.bootstrap import Bootstrap
 from core.command_processor import CommandProcessor
 from core.service_keys import ServiceKeys
-from controllers.cli_input_provider import CLIInputProvider
 
 
 class FridayApp:
@@ -34,14 +34,8 @@ class FridayApp:
 
         logger.info("FRIDAY is ready.")
 
-        running = True
+        interface = FridayInterface(processor)
 
-        provider = CLIInputProvider()
-
-        while running:
-
-            command = provider.get_input()
-
-            running = processor.process(command)
+        interface.run()
 
         desktop.shutdown()
