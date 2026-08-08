@@ -29,6 +29,39 @@ class MouseManager:
             duration=duration,
         )
 
+    def move_relative_to_window(
+        self,
+        bounds: tuple[int, int, int, int],
+        x: float,
+        y: float,
+        duration: float = 0.25,
+    ) -> None:
+        """
+        Move the mouse to a normalized position inside a window.
+
+        x and y must be between 0.0 and 1.0.
+        """
+
+        if not 0.0 <= x <= 1.0:
+            raise ValueError("Relative x must be between 0.0 and 1.0")
+
+        if not 0.0 <= y <= 1.0:
+            raise ValueError("Relative y must be between 0.0 and 1.0")
+
+        left, top, right, bottom = bounds
+
+        width = right - left
+        height = bottom - top
+
+        target_x = int(left + (width * x))
+        target_y = int(top + (height * y))
+
+        self.move(
+            target_x,
+            target_y,
+            duration=duration,
+        )
+
     def click(self) -> None:
         pyautogui.click()
 

@@ -27,6 +27,21 @@ class UIEngine:
                     action.arguments["y"],
                 )
 
+            case "move_relative":
+
+                bounds = self._desktop.windows.get_bounds(action.arguments["window"])
+
+                if bounds is None:
+                    raise RuntimeError(
+                        f'Unable to find window "{action.arguments["window"]}"'
+                    )
+
+                self._desktop.mouse.move_relative_to_window(
+                    bounds,
+                    action.arguments["x"],
+                    action.arguments["y"],
+                )
+
             case "click":
 
                 self._desktop.mouse.click()
