@@ -30,3 +30,11 @@ class ExecutionSummary:
     @property
     def success(self) -> bool:
         return self.total > 0 and self.failed == 0
+
+    @property
+    def failures(self) -> list[ActionResult]:
+        """
+        Return all failed action results.
+        """
+
+        return [result for result in self.results if not result.success]
