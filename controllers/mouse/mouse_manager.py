@@ -85,3 +85,25 @@ class MouseManager:
             amount * 120,
             0,
         )
+
+    def scroll_relative_to_window(
+        self,
+        bounds: tuple[int, int, int, int],
+        x: float,
+        y: float,
+        amount: int,
+    ) -> None:
+        """
+        Move the mouse to a relative position inside a window
+        and perform a Windows-native scroll.
+
+        x and y must be between 0.0 and 1.0.
+        """
+
+        self.move_relative_to_window(
+            bounds,
+            x,
+            y,
+        )
+
+        self.scroll(amount)

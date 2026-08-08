@@ -58,6 +58,22 @@ class UIEngine:
 
                 self._desktop.mouse.scroll(action.arguments["amount"])
 
+            case "scroll_relative":
+
+                bounds = self._desktop.windows.get_bounds(action.arguments["window"])
+
+                if bounds is None:
+                    raise RuntimeError(
+                        f'Unable to find window "{action.arguments["window"]}"'
+                    )
+
+                self._desktop.mouse.scroll_relative_to_window(
+                    bounds,
+                    action.arguments["x"],
+                    action.arguments["y"],
+                    action.arguments["amount"],
+                )
+
             case "focus":
 
                 success = self._guard.focus(action.arguments["title"])
