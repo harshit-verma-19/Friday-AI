@@ -29,6 +29,12 @@ Arguments:
 Arguments:
 {}
 
+5. type_text
+Arguments:
+{
+    "text": "text to type"
+}
+
 IMPORTANT RULES:
 
 - You MUST return valid JSON.
@@ -112,6 +118,22 @@ Response:
         {
             "skill": "hello",
             "arguments": {}
+        }
+    ]
+}
+
+User:
+Type Hello FRIDAY
+
+Response:
+{
+    "message": "Typing the requested text.",
+    "actions": [
+        {
+            "skill": "type_text",
+            "arguments": {
+                "text": "Hello FRIDAY"
+            }
         }
     ]
 }

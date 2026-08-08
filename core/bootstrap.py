@@ -16,6 +16,7 @@ from skills.list_windows import ListWindowsSkill
 from skills.hello_skill import HelloSkill
 from skills.open_application import OpenApplicationSkill
 from skills.skill_manager import SkillManager
+from skills.type_text import TypeTextSkill
 from ai.llm_manager import LLMManager
 from ai.providers.provider_factory import ProviderFactory
 
@@ -63,6 +64,7 @@ class Bootstrap:
         skill_manager.register(HelloSkill(self.context))
         skill_manager.register(OpenApplicationSkill(self.context))
         skill_manager.register(FocusWindowSkill(self.context))
+        skill_manager.register(TypeTextSkill(self.context))
         skill_manager.register(ListWindowsSkill(self.context))
 
         executor = ActionExecutor(skill_manager)
