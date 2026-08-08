@@ -5,6 +5,7 @@ Command processor for F.R.I.D.A.Y.
 from core.application_context import ApplicationContext
 from core.service_keys import ServiceKeys
 from core.command_router import CommandRouter
+from models.execution_summary import ExecutionSummary
 
 
 class CommandProcessor:
@@ -86,6 +87,8 @@ class CommandProcessor:
 
         results = executor.execute(plan)
 
+        summary = ExecutionSummary(results)
+
         for result in results:
 
             action = result.action
@@ -107,7 +110,7 @@ class CommandProcessor:
                     print(f"{app} launched.")
 
                 else:
-                    print(f"Unable to launch {app}.")
+                    print(f"Unable to launch " f"{app}.")
 
             elif action.skill == "focus_window":
 
@@ -160,5 +163,14 @@ class CommandProcessor:
                     action.skill,
                     result.error,
                 )
+
+        # ---------- Execution Summary ----------
+
+        logger.info(
+            "Execution summary: " "%d total, %d succeeded, %d failed.",
+            summary.total,
+            summary.succeeded,
+            summary.failed,
+        )
 
         return True
