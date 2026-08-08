@@ -13,10 +13,19 @@ from controllers.desktop.window_manager import WindowManager
 
 
 class ApplicationCoordinator:
+    """
+    Coordinates application launching and window management.
+    """
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        llm=None,
+    ) -> None:
 
-        self._applications = ApplicationManager()
+        self._applications = ApplicationManager(
+            llm=llm,
+        )
+
         self._windows = WindowManager()
 
     def open(self, name: str) -> bool:

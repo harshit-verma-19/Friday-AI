@@ -56,7 +56,7 @@ class Bootstrap:
 
         backend = Win32Backend()
 
-        desktop = DesktopEngine()
+        desktop = DesktopEngine(llm=llm)
 
         self.context.register(ServiceKeys.DESKTOP, desktop)
 
