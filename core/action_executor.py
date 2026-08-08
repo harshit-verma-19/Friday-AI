@@ -12,7 +12,8 @@ from models.action_plan import ActionPlan
 @dataclass(slots=True)
 class ActionResult:
     action: Action
-    success: object
+    success: bool
+    error: str | None = None
 
 
 class ActionExecutor:
@@ -34,16 +35,30 @@ class ActionExecutor:
 
         for action in plan.actions:
 
-            result = self._skills.execute(
-                action.skill,
-                **action.arguments,
-            )
+            try:
 
-            results.append(
-                ActionResult(
-                    action=action,
-                    success=result,
+                result = self._skills.execute(
+                    action.skill,
+                    **action.arguments,
                 )
-            )
+
+                results.append(
+                    ActionResult(
+                        action=action,
+                        success=bool(result),
+                    )
+                )
+
+            except Exception as exc:
+
+                print(f"[EXECUTOR] Action failed: " f"{action.skill}: {exc}")
+
+                results.append(
+                    ActionResult(
+                        action=action,
+                        success=False,
+                        error=str(exc),
+                    )
+                )
 
         return results
