@@ -23,7 +23,14 @@ class Planner:
         if not command:
             return plan
 
-        if command == "hello":
+        if command in {
+            "hello",
+            "hello friday",
+            "hi friday",
+            "hey friday",
+            "hi",
+            "hey",
+        }:
 
             plan.add(
                 Action(

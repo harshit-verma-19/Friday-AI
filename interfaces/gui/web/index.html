@@ -341,26 +341,26 @@ recognition.continuous = false;
     };
 
 recognition.onresult = async (event) => {
-        let transcript = "";
+    let finalTranscript = "";
 
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-            transcript += event.results[i][0].transcript;
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (event.results[i].isFinal) {
+            finalTranscript += event.results[i][0].transcript;
         }
+    }
 
-        transcript = transcript.trim();
+    finalTranscript = finalTranscript.trim();
 
-        console.log("FRIDAY HEARD:", transcript);
+    if (!finalTranscript) {
+        return;
+    }
 
-        if (!transcript) {
-            return;
-        }
+    console.log("FRIDAY HEARD:", finalTranscript);
 
-        voiceStatus.textContent = `HEARD: ${transcript}`;
+    voiceStatus.textContent = `HEARD: ${finalTranscript}`;
 
-        if (event.results[event.results.length - 1].isFinal) {
-            await sendVoiceCommand(transcript);
-        }
-    };
+    await sendVoiceCommand(finalTranscript);
+};
 
 recognition.onerror = (event) => {
         console.error(
@@ -458,13 +458,26 @@ function speakFriday(text) {
 
     window.speechSynthesis.cancel();
 
-    const utterance =
-        new SpeechSynthesisUtterance(text);
+    const voices = window.speechSynthesis.getVoices();
 
-    utterance.lang = "en-IN";
-    utterance.rate = 0.95;
-    utterance.pitch = 0.85;
+    const fridayVoice = voices.find(
+        (voice) => voice.name === "Microsoft Zira - English (United States)"
+    );
+
+    const utterance = new SpeechSynthesisUtterance(text);
+
+    if (fridayVoice) {
+        utterance.voice = fridayVoice;
+    }
+
+    utterance.lang = "en-US";
+    utterance.rate = 0.90;
+    utterance.pitch = 0.80;
     utterance.volume = 1.0;
+
+    utterance.onstart = () => {
+        voiceStatus.textContent = "FRIDAY SPEAKING...";
+    };
 
     utterance.onend = () => {
         voiceStatus.textContent = "STANDBY";

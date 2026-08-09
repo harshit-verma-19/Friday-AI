@@ -12,7 +12,8 @@ class HelloSkill(BaseSkill):
         return "hello"
 
     def execute(self):
-
         logger = self.registry.get("logger")
 
-        logger.info("Hello from FRIDAY!")
+        logger.info("Hello skill executed.")
+
+        return True
