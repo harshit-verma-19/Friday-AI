@@ -16,3 +16,4 @@ class ServiceKeys:
     PLANNER = "planner"
     ACTION_EXECUTOR = "action_executor"
     LLM = "llm"
+    TTS = "tts"

@@ -17,6 +17,7 @@ from skills.hello_skill import HelloSkill
 from skills.open_application import OpenApplicationSkill
 from skills.skill_manager import SkillManager
 from skills.type_text import TypeTextSkill
+from services.piper_tts import PiperTTS
 from ai.llm_manager import LLMManager
 from ai.providers.provider_factory import ProviderFactory
 
@@ -78,6 +79,13 @@ class Bootstrap:
         self.context.register(
             ServiceKeys.LLM,
             llm,
+        )
+
+        tts = PiperTTS("voices/en_GB-jenny_dioco-medium.onnx")
+
+        self.context.register(
+            ServiceKeys.TTS,
+            tts,
         )
 
         logger.info("Bootstrap completed successfully.")

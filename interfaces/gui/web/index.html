@@ -422,7 +422,7 @@ async function sendVoiceCommand(command) {
 
         if (!result || !result.running) {
             voiceStatus.textContent = "SHUTTING DOWN...";
-            speakFriday(result?.message || "Shutting down.");
+            await speakFriday(result?.message || "Shutting down.");
             return;
         }
 
@@ -435,14 +435,14 @@ async function sendVoiceCommand(command) {
 
         voiceStatus.textContent = "SPEAKING...";
 
-        speakFriday(message);
+        await speakFriday(message);
 
     } catch (error) {
         console.error("FRIDAY COMMAND ERROR:", error);
 
         voiceStatus.textContent = "COMMAND ERROR";
 
-        speakFriday(
+        await speakFriday(
             "I encountered an error while processing that command."
         );
 
@@ -451,39 +451,43 @@ async function sendVoiceCommand(command) {
     }
 }
 
-function speakFriday(text) {
-    if (!window.speechSynthesis) {
+async function speakFriday(text) {
+    if (!text || !text.trim()) {
         return;
     }
 
-    window.speechSynthesis.cancel();
-
-    const voices = window.speechSynthesis.getVoices();
-
-    const fridayVoice = voices.find(
-        (voice) => voice.name === "Microsoft Zira - English (United States)"
-    );
-
-    const utterance = new SpeechSynthesisUtterance(text);
-
-    if (fridayVoice) {
-        utterance.voice = fridayVoice;
-    }
-
-    utterance.lang = "en-US";
-    utterance.rate = 0.90;
-    utterance.pitch = 0.80;
-    utterance.volume = 1.0;
-
-    utterance.onstart = () => {
+    try {
         voiceStatus.textContent = "FRIDAY SPEAKING...";
-    };
 
-    utterance.onend = () => {
+        const result = await pywebview.api.speak(text);
+
+        if (!result?.success || !result?.audio) {
+            console.error("FRIDAY TTS ERROR:", result?.error);
+            voiceStatus.textContent = "STANDBY";
+            return;
+        }
+
+        const audio = new Audio(
+            "file:///" + result.audio.replace(/\\/g, "/")
+        );
+
+        audio.volume = 1.0;
+
+        audio.onended = () => {
+            voiceStatus.textContent = "STANDBY";
+        };
+
+        audio.onerror = (error) => {
+            console.error("FRIDAY AUDIO ERROR:", error);
+            voiceStatus.textContent = "STANDBY";
+        };
+
+        await audio.play();
+
+    } catch (error) {
+        console.error("FRIDAY TTS ERROR:", error);
         voiceStatus.textContent = "STANDBY";
-    };
-
-    window.speechSynthesis.speak(utterance);
+    }
 }
 
 const scene = new THREE.Scene();

@@ -7,36 +7,7 @@ from pathlib import Path
 import webview
 
 from core.command_processor import CommandProcessor
-
-
-class FridayBridge:
-    """Python API exposed to the JavaScript FRIDAY interface."""
-
-    def __init__(self, processor: CommandProcessor) -> None:
-        self.processor = processor
-
-    def ping(self) -> str:
-        return "FRIDAY BRIDGE ONLINE"
-
-    def process_command(self, command: str) -> dict:
-        """Send a command from the GUI to FRIDAY."""
-
-        command = command.strip()
-
-        if not command:
-            return {
-                "running": True,
-                "message": "",
-            }
-
-        try:
-            return self.processor.process(command)
-
-        except Exception as exc:
-            return {
-                "running": True,
-                "message": f"FRIDAY encountered an error: {exc}",
-            }
+from interfaces.gui.web.friday_bridge import FridayBridge
 
 
 class FridayInterface:

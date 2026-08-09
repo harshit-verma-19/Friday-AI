@@ -1,4 +1,5 @@
 from core.command_processor import CommandProcessor
+from core.service_keys import ServiceKeys
 
 
 class FridayBridge:
@@ -13,11 +14,6 @@ class FridayBridge:
         return "FRIDAY BRIDGE ONLINE"
 
     def process_command(self, command: str) -> dict:
-        """
-        Send a command to the existing FRIDAY command processor.
-
-        This first version keeps the existing processor untouched.
-        """
         command = command.strip()
 
         if not command:
@@ -33,4 +29,27 @@ class FridayBridge:
             return {
                 "running": True,
                 "message": f"FRIDAY encountered an error: {exc}",
+            }
+
+    def speak(self, text: str) -> dict:
+        """
+        Generate FRIDAY speech using Piper.
+        """
+
+        try:
+            context = self.processor.context
+            tts = context.get(ServiceKeys.TTS)
+
+            audio_path = tts.synthesize(text)
+
+            return {
+                "success": True,
+                "audio": audio_path,
+            }
+
+        except Exception as exc:
+            return {
+                "success": False,
+                "audio": "",
+                "error": str(exc),
             }

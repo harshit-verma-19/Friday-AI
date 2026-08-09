@@ -3,6 +3,7 @@ Application Discovery for F.R.I.D.A.Y.
 """
 
 import subprocess
+import shutil
 from pathlib import Path
 
 from models.application import Application
@@ -85,6 +86,41 @@ class ApplicationDiscovery:
                 continue
 
             name = shortcut.stem.strip()
+
+            if not name:
+                continue
+
+            key = name.lower()
+
+            if key in applications:
+                continue
+
+            applications[key] = Application(
+                name=name,
+                executable=str(path),
+            )
+
+        # Add Windows executables that are directly
+        # resolvable through the system PATH.
+        path_candidates = [
+            "notepad.exe",
+            "calc.exe",
+            "mspaint.exe",
+        ]
+
+        for executable_name in path_candidates:
+
+            executable = shutil.which(executable_name)
+
+            if not executable:
+                continue
+
+            path = Path(executable)
+
+            if not path.exists():
+                continue
+
+            name = path.stem.strip()
 
             if not name:
                 continue
